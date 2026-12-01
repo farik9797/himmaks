@@ -674,11 +674,9 @@ a.text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .logo-tile figcaption { font-size: 14px; color: var(--ink-2); line-height: 1.35; }
 .logo-tile:hover .logo-box { border-color: var(--blue-600); transform: translateY(-4px); }
 @media (max-width: 639px) { .logo-tile { width: 168px; } .logo-box { height: 104px; padding: 16px; } .logo-box img { max-height: 64px; } }
-/* Без анимации: обычная сетка, без копии и без маски */
+/* «Уменьшение движения»: по решению клиента лента едет всегда, но вдвое медленнее */
 @media (prefers-reduced-motion: reduce) {
-  .marquee { display: flex; flex-wrap: wrap; justify-content: center; -webkit-mask-image: none; mask-image: none; padding-inline: var(--gutter); }
-  .marquee-lane, .marquee-track { display: contents; }
-  .marquee-copy { display: none; }
+  .marquee-lane { animation-duration: calc(var(--dur, 40s) * 2) !important; }
 }
 
 /* Шестой пункт меню («Нам доверяют»): телефон в шапке сворачивается в кнопку-иконку, на 1180-1279px промежутки меню уже */
