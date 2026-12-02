@@ -6,3 +6,4 @@ password.md
 .claude/
 client/
 otchet-*.txt
+.venv-img/
