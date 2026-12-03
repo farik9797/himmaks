@@ -689,3 +689,13 @@ a.text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .photo-credit { position: absolute; right: 16px; bottom: 8px; font-size: 12px; color: var(--ink-on-dark-2); }
 .photo-credit a { color: inherit; }
 .apps-bg { object-position: 50% 60%; }
+
+/* плавающая кнопка WhatsApp на всех страницах */
+:root { --wa: #25d366; --wa-700: #1da851; --wa-ink: #ffffff; }
+.wa-float { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40; width: 60px; height: 60px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--r-pill); background: var(--wa); color: var(--wa-ink); box-shadow: var(--shadow); cursor: pointer; transition: background-color .15s ease, transform .15s ease; }
+.wa-float:hover { background: var(--wa-700); transform: translateY(-2px); }
+.wa-float:active { transform: translateY(0); }
+.wa-float:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.wa-float-icon { width: 32px; height: 32px; }
+@media (min-width: 768px) { .wa-float { right: 24px; bottom: 24px; } }
+@media print { .wa-float { display: none; } }
