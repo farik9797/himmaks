@@ -31,7 +31,9 @@ def absolute(html_, here):
     base = "/" + here
 
     def fix(u):
-        return u if re.match(r"(https?:|/|#|mailto:|tel:|data:|@@)", u) or not u else urljoin(base, u)
+        if not u:  # пустая ссылка = эта же страница (логотип и RU на главной)
+            return base
+        return u if re.match(r"(https?:|/|#|mailto:|tel:|data:|@@)", u) else urljoin(base, u)
 
     html_ = ATTR.sub(lambda m: f'{m.group(1)}{fix(m.group(2))}"', html_)
     html_ = SRCSET.sub(lambda m: m.group(1) + ", ".join(
