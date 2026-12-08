@@ -10,6 +10,7 @@ require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
 $dir = rtrim($HM_IMPORT_DIR ?? ($args[0] ?? __DIR__), '/');
+$replace_img = array_map('strval', $HM_REPLACE_IMG ?? array_filter(explode(',', $args[1] ?? '')));
 $items = json_decode(file_get_contents("$dir/products.json"), true);
 $banners = json_decode(file_get_contents("$dir/banners.json"), true);
 if (!$items || !function_exists('update_field') || !function_exists('wc_get_product_id_by_sku')) exit("нет данных, ACF или WooCommerce\n");
@@ -45,6 +46,11 @@ foreach ($items as $it) {
     $p->set_category_ids(array_map(fn($s) => $term_ids[$s], $it['cats']));
     $pid = $p->save();
 
+    // замена фото: артикулы в $HM_REPLACE_IMG (или --replace-img=1,2 в wp eval-file) — старое вложение удаляется
+    if (in_array($it['sku'], $replace_img, true) && ($old = get_post_thumbnail_id($pid))) {
+        delete_post_thumbnail($pid);
+        wp_delete_attachment($old, true);
+    }
     if (!get_post_thumbnail_id($pid)) {
         $src = "$dir/img/" . basename($it['image']);
         if (is_file($src)) {
