@@ -210,6 +210,7 @@
 - Локальная копия: `wp/local` (SQLite, gitignore), запуск `php -S localhost:8738 -t wp/local wp/local/.router.php`; импорт `cd wp/local && wp eval-file ../import/import.php ../import`.
 - Проверено: все 164 адреса из sitemap статики на хостинге 200 + noindex, тексты страниц совпадают со статикой. Осознанные отличия: на проде не выводятся заглушки (баннер-«Образец», документы без файлов у гипохлорита, пометка «текст ждёт проверки клиента»). Форма локально: заявка сохраняется, переход на «Спасибо». Отправку письма на хостинге не проверял.
 - Yoast деактивирован: тема не вызывает wp_head, его мета не работают, а его sitemap перехватывал /sitemap.xml.
-- Безопасность: mu-plugin `wp/mu-plugins/site-hardening.php` залит (batch REST, users, pingback, ?author закрыты — проверено). Осталось: wp-cron.php снаружи (DISABLE_WP_CRON + крон в Plesk), readme.html / license.txt / wp-admin/install.php доступны.
+- Безопасность: mu-plugin `wp/mu-plugins/site-hardening.php` залит (batch REST, users, pingback, ?author закрыты — проверено). Осталось: wp-cron.php снаружи (DISABLE_WP_CRON + крон в Plesk).
 - Хостинг отвечает 508/507 при ~20+ параллельных запросах (лимит ресурсов тарифа).
-- Запуск (ждёт «да»): удалить `httpdocs/index.html` и `robots.txt`, blog_public=1, проверить живой сайт.
+- 08.12: ЗАПУСК по «да» пользователя. Удалены `httpdocs/index.html`, `robots.txt`, `readme.html`, `license.txt`, `wp-admin/install.php`; blog_public=1. Живой сайт: главная WP 200 без noindex, robots.txt от темы со ссылкой на sitemap, все 164 адреса 200 без noindex (кроме «Спасибо»).
+- После запуска: пробная заявка с формы (письмо на site.email — himmaks2020@mail.ru, не подтверждён); wp-cron через Plesk; добавить сайт/sitemap в Вебмастер и GSC, переобход; 301 со старых адресов Satu — если домен раньше вёл туда.
