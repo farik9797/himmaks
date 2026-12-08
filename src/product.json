@@ -32,6 +32,16 @@
   },
   "images": [
     {
+      "base": "gipohlorit-natriya-karta",
+      "widths": [480, 800, 1024],
+      "w": 1024, "h": 1024,
+      "alt": {
+        "ru": "Натрия гипохлорит марки А, канистра 12 кг",
+        "kz": "А маркалы натрий гипохлориті, 12 кг канистр"
+      },
+      "_source": "карточка в едином стиле (ИИ, Figma), src/cards/gen/gipohlorit-natriya.png"
+    },
+    {
       "base": "gipohlorit-natriya",
       "widths": [480, 800, 1029],
       "w": 1029, "h": 1280,
