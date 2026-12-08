@@ -26,13 +26,27 @@ def brand(im, S=1024):
     return im
 
 
+def on_label(im, box, m=12):
+    """Логотип на пустую этикетку товара: box — этикетка в координатах исходника."""
+    x0, y0, x1, y1 = box
+    w = x1 - x0 - 2 * m
+    lg = logo.resize((w, round(logo.height * w / logo.width)), Image.LANCZOS)
+    x, y = x0 + m, y0 + (y1 - y0 - lg.height) // 2
+    area = im.crop((x, y, x + lg.width, y + lg.height))
+    im.paste(ImageChops.multiply(area, lg), (x, y))  # белый фон логотипа = цвет этикетки
+    return im
+
+
+LABELS = {"gipohlorit-natriya": (503, 560, 673, 720)}  # этикетка на src/cards/gen/gipohlorit-natriya.png
+
+
 if __name__ == "__main__":
     src = {p.stem: p for p in (R / "src/cards/gen").glob("*.png")} | {p.stem: p for p in (R / "src/cards").glob("*.webp")}
     src |= {k: src[v] for k, v in DUP.items()}
     gip = src.pop("gipohlorit-natriya")
     for sku, p in sorted(src.items()):
         brand(Image.open(p)).resize((480, 480), Image.LANCZOS).save(OUT / f"{sku}.webp", "WEBP", quality=82, method=6)
-    g = brand(Image.open(gip))
+    g = brand(on_label(Image.open(gip).convert("RGB"), LABELS["gipohlorit-natriya"]))
     for w in (480, 800, 1024):
         gw = g.resize((w, w), Image.LANCZOS)
         gw.save(R / f"site/img/gipohlorit-natriya-karta-{w}.webp", "WEBP", quality=82, method=6)
