@@ -78,6 +78,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 @media (min-width: 768px) { :root { --gutter: 32px; } }
+@media (min-width: 1600px) { :root { --container: 1680px; --gutter: 48px; } }
 
 .skip { position: absolute; left: 16px; top: -100px; z-index: 100; background: var(--accent); color: var(--ink); padding: 8px 16px; border-radius: var(--r-sm); }
 .skip:focus-visible { top: 12px; }
@@ -457,6 +458,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .cards { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 520px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1600px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } .rail { grid-auto-columns: calc((100% - 64px) / 5); } }
 .empty { padding: 40px 24px; border: 1px dashed var(--line); border-radius: var(--r-md); text-align: center; display: grid; gap: 12px; justify-items: center; }
 .empty h2 { font-size: 22px; }
 .empty p { color: var(--ink-2); }
