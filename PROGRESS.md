@@ -199,3 +199,8 @@
 - Получен FTP боевого хостинга (в password.md). Хостинг Plesk, `httpdocs/` пустой (заглушка index.html, cgi-bin). himmaks.kz уже указывает на 185.98.5.112, SSL работает.
 - Перед сайтом стоит антибот-проверка хостинга: curl получает страницу «Please wait while your request is being verified», проверять живой сайт только браузером.
 - Блокер: нет базы MySQL (по FTP её не создать) — нужен доступ в Plesk или данные созданной БД. Ждём ответа по ACF Pro и по закрытию сайта на время сборки.
+- Сайт закрыт заглушкой: `httpdocs/index.html` (исходник `hosting/index.html`, noindex) + `robots.txt` Disallow: /. Стандартная страница Hoster.KZ сохранена в `hosting-backup/` (gitignore). Пока `index.html` в корне, главная — заглушка, WordPress работает за ней. Убрать оба файла при запуске.
+- Хостинг: Hoster.KZ, Plesk, PHP 8.2, MariaDB 10.6, memory 1024M, upload 512M. БД `p-362161_himmaks` (доступы в password.md).
+- Залит WordPress 7.1.5 ru_RU, wp-config: префикс `hm_`, свои соли, DISALLOW_FILE_EDIT (работаем по FTP). ACF Pro 6.3.6 (из ~/Downloads) в wp-content/plugins, не активирован.
+- Способ доставки: zip + одноразовый PHP-распаковщик, который удаляет сам себя; запуск через браузер (curl упирается в антибот).
+- Ждём: пользователь проходит /wp-admin/install.php сам (логин/пароль админа). Затем WooCommerce, Yoast, тема.
