@@ -1,0 +1,104 @@
+<?php
+/**
+ * Адреса сайта как на превью (src/build.py → urls()): тема сама решает, что показать.
+ * Всё, что не нашлось, — страница 404. Админка, wp-json и файлы сюда не попадают.
+ */
+if (!defined('ABSPATH')) exit;
+
+function hm_send($html, $status = 200) {
+    status_header($status);
+    header('Content-Type: text/html; charset=utf-8');
+    $html = str_replace('data-endpoint=""', 'data-endpoint="' . esc_url(rest_url('hm/v1/quote')) . '"', $html);
+    if (get_option('blog_public') === '0') {  // сайт закрыт от поиска, пока идёт сборка
+        $html = preg_replace('~</title>~', "</title>\n<meta name=\"robots\" content=\"noindex, nofollow\">", $html, 1);
+    }
+    echo $html;
+    exit;
+}
+
+function hm_page_file($key, $L) {
+    $html = file_get_contents(HM_DIR . "/data/pages/$key-$L.html");
+    if ($key === 'home') $html = str_replace('<!--HM:BANNERS-->', hm_banners_html($L), $html);
+    return $html;
+}
+
+function hm_buffer($fn) {
+    ob_start();
+    $fn();
+    return ob_get_clean();
+}
+
+add_action('template_redirect', function () {
+    if (is_robots() || is_favicon()) return;
+    $path = trim((string) wp_parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+    $path = $path === '' || $path === 'index.php' ? '' : rawurldecode($path) . '/';
+
+    if ($path === 'sitemap.xml/') hm_sitemap();
+
+    foreach (hm_ui()['urls'] as $key => $by_lang) {
+        foreach ($by_lang as $L => $p) {
+            if ($p !== $path) continue;
+            if ($key === 'catalog') hm_send(hm_buffer(fn() => hm_render_catalog($L)));
+            hm_send(hm_page_file($key, $L));
+        }
+    }
+
+    if (preg_match('~^(?:catalog|kz/katalog)/([^/]+)/([^/]+)/$~', $path, $m)) {
+        $L = str_starts_with($path, 'kz/') ? 'kz' : 'ru';
+        // адрес товара хранится в hm_slug / hm_slug_kz; одноимённые товары различаются группой
+        $posts = get_posts(['post_type' => 'product', 'numberposts' => 10, 'meta_query' => ['relation' => 'OR',
+            ['key' => 'hm_slug', 'value' => $m[2]], ['key' => 'hm_slug_kz', 'value' => $m[2]]]]);
+        if (!$posts && ($p = get_page_by_path($m[2], OBJECT, 'product')) && $p->post_status === 'publish') $posts = [$p];
+        foreach ($posts as $post) {
+            if (hm_product_url(hm_product($post), $L) === $path) hm_send(hm_buffer(fn() => hm_render_product($post, $L)));
+        }
+        if ($posts) { wp_safe_redirect('/' . hm_product_url(hm_product($posts[0]), $L), 301); exit; }
+    }
+
+    // Страницы WooCommerce (магазин, корзина, кабинет) не нужны: каталог без корзины
+    if (function_exists('is_woocommerce') && (is_shop() || is_cart() || is_checkout() || is_account_page() || is_product_taxonomy())) {
+        wp_safe_redirect('/' . hm_url('catalog', 'ru'), 301);
+        exit;
+    }
+    hm_send(file_get_contents(HM_DIR . '/data/pages/404.html'), 404);
+}, 0);
+
+add_filter('robots_txt', function () {
+    if (get_option('blog_public') === '0') return "User-agent: *\nDisallow: /\n";
+    $D = hm_ui()['domain'];
+    $clean = 'cat&q&use&pack';
+    return "User-agent: *\nDisallow: /wp-admin/\nAllow: /wp-admin/admin-ajax.php\nDisallow: /spasibo/\nDisallow: /kz/rahmet/\n"
+        . "Disallow: /*?*q=\nDisallow: /*?*use=\nDisallow: /*?*pack=\n\nUser-agent: Yandex\nDisallow: /wp-admin/\nDisallow: /spasibo/\nDisallow: /kz/rahmet/\n"
+        . "Clean-param: $clean /catalog/\nClean-param: $clean /kz/katalog/\n\nSitemap: $D/sitemap.xml\n";
+}, 99);
+
+// Свой sitemap с парами RU/KZ; стандартный wp-sitemap выключаем
+add_filter('wp_sitemaps_enabled', '__return_false');
+
+function hm_sitemap() {
+    $D = hm_ui()['domain'];
+    $pairs = [];
+    foreach (hm_ui()['urls'] as $key => $by_lang) {
+        if ($key !== 'thanks') $pairs[] = [$by_lang, null, gmdate('Y-m-d')];
+    }
+    foreach (get_posts(['post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1]) as $post) {
+        $g = hm_product($post);
+        $pairs[] = [['ru' => hm_product_url($g, 'ru'), 'kz' => hm_product_url($g, 'kz')], $g['img_full'], get_the_modified_date('Y-m-d', $post)];
+    }
+    $rows = '';
+    foreach ($pairs as [$alt, $img, $mod]) {
+        foreach (['ru', 'kz'] as $L) {
+            $rows .= "<url><loc>$D/{$alt[$L]}</loc><lastmod>$mod</lastmod>"
+                . "<xhtml:link rel=\"alternate\" hreflang=\"ru\" href=\"$D/{$alt['ru']}\"/>"
+                . "<xhtml:link rel=\"alternate\" hreflang=\"kk\" href=\"$D/{$alt['kz']}\"/>"
+                . "<xhtml:link rel=\"alternate\" hreflang=\"x-default\" href=\"$D/{$alt['ru']}\"/>"
+                . ($img ? '<image:image><image:loc>' . esc_url($img) . '</image:loc></image:image>' : '') . "</url>\n";
+        }
+    }
+    status_header(200);
+    header('Content-Type: application/xml; charset=utf-8');
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
+        . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n"
+        . $rows . "</urlset>\n";
+    exit;
+}

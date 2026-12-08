@@ -1,0 +1,8 @@
+/*
+Theme Name: ХИММАКС
+Description: Тема himmaks.kz. Вёрстка собирается генератором (src/build.py → src/export_wp.py), товары из WooCommerce, поля товара в ACF Pro.
+Version: 1.0.0
+Requires PHP: 8.1
+Text Domain: himmaks
+*/
+/* Стили сайта: assets/styles.css (подключаются из шаблонов страниц). */
