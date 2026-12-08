@@ -204,3 +204,4 @@
 - Залит WordPress 7.1.5 ru_RU, wp-config: префикс `hm_`, свои соли, DISALLOW_FILE_EDIT (работаем по FTP). ACF Pro 6.3.6 (из ~/Downloads) в wp-content/plugins, не активирован.
 - Способ доставки: zip + одноразовый PHP-распаковщик, который удаляет сам себя; запуск через браузер (curl упирается в антибот).
 - Ждём: пользователь проходит /wp-admin/install.php сам (логин/пароль админа). Затем WooCommerce, Yoast, тема.
+- 08.12: WordPress установлен пользователем (1 админ). Через одноразовый скрипт: WooCommerce 11.3.1, Yoast 29.0 поставлены; ACF Pro, Woo, Yoast активны. blog_public=0, Asia/Almaty, d.m.Y, ссылки /%postname%/, Woo: KZ, KZT, мастер настройки и трекинг выключены.
