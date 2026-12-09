@@ -227,7 +227,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .prose { max-width: 66ch; }
 .prose p + p, .prose p + h3, .prose h3 + p { margin-top: 12px; }
-.prose p + h3 { margin-top: 28px; }
+.prose p + h3, .prose ul + h3 { margin-top: 28px; }
 .prose h3 { font-size: 19px; }
 
 .apps { display: grid; gap: 16px; }

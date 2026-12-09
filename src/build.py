@@ -978,7 +978,7 @@ def satu_product(g, info, packs, U):
         "specs": specs,
         "packs": [{"label": {"ru": x, "kz": pack_text([x], "kz")}} for x in g["packs"]],
         "description": {"ru": desc, "kz": desc_kz or desc},
-        "desc_lang": {} if desc_kz else {"kz": "ru"}, "desc_draft": True,
+        "desc_lang": {} if desc_kz else {"kz": "ru"}, "desc_draft": not rw.get("client"),
         "applications": [{"icon": USE_ICON[k], "title": lbl, "text": {"ru": "", "kz": ""}} for k, lbl, _ in USES if k in g["uses"]],
         "documents": [{"placeholder": False, "file": None, "format": None, "size": None, "type": d, "title": d} for d in (
             {"ru": "Паспорт качества", "kz": "Сапа паспорты"}, {"ru": "Паспорт безопасности (SDS)", "kz": "Қауіпсіздік паспорты (SDS)"},
