@@ -1270,8 +1270,7 @@ def render_catalog(L, p, goods, U):
               + "".join(f'<label class="group"><input type="radio" name="cat" value="{c["slug"]}"><span>{E(c[L])}</span><span class="group-n">{counts[c["slug"]]}</span></label>' for c in CATS))
     def checks(name, opts, key):
         return "".join(
-            f'<label class="check"><input type="checkbox" name="{name}" value="{k}"><span>{E(lbl[L])}</span>'
-            f'<span class="group-n">{sum(1 for g in goods if k in g[key])}</span></label>' for k, lbl in opts)
+            f'<label class="check"><input type="checkbox" name="{name}" value="{k}"><span>{E(lbl[L])}</span></label>' for k, lbl in opts)
     uses = checks("fuse", [(k, lbl) for k, lbl, _ in USES], "uses")
     packs = checks("fpack", PACK_CLASSES, "pk")
     n_packed = sum(1 for g in goods if g["pk"])

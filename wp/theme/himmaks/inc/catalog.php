@@ -156,8 +156,7 @@ function hm_render_catalog($L) {
     $checks = function ($name, $opts, $key) use ($goods, $L, $count) {
         $h = '';
         foreach ($opts as $o) {
-            $h .= '<label class="check"><input type="checkbox" name="' . $name . '" value="' . $o['key'] . '"><span>' . hm_e($o['label'][$L]) . '</span>'
-                . '<span class="group-n">' . $count(fn($g) => in_array($o['key'], $g[$key], true)) . '</span></label>';
+            $h .= '<label class="check"><input type="checkbox" name="' . $name . '" value="' . $o['key'] . '"><span>' . hm_e($o['label'][$L]) . '</span></label>';
         }
         return $h;
     };
