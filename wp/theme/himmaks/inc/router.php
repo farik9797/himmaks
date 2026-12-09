@@ -12,8 +12,25 @@ function hm_send($html, $status = 200) {
     if (get_option('blog_public') === '0') {  // сайт закрыт от поиска, пока идёт сборка
         $html = preg_replace('~</title>~', "</title>\n<meta name=\"robots\" content=\"noindex, nofollow\">", $html, 1);
     }
+    $html = str_replace('</head>', hm_counters(strpos($html, 'page-thanks') !== false) . '</head>', $html);
     echo $html;
     exit;
+}
+
+// Яндекс Метрика 114976489 (аккаунт tiu.metrika9) и GA4 G-T0CLME0TET (iprodkz, «Аналитика IPROD»).
+// Страница «Спасибо» (после заявки) шлёт цель lead в Метрику и generate_lead в GA4. Редакторов сайта не считаем.
+function hm_counters($thanks = false) {
+    if (is_user_logged_in() && current_user_can('edit_posts')) return '';
+    $ym = 114976489; $ga = 'G-T0CLME0TET';
+    return "<script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();"
+        . "for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}"
+        . "k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})"
+        . "(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=$ym','ym');"
+        . "ym($ym,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:'dataLayer',referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});"
+        . ($thanks ? "ym($ym,'reachGoal','lead');" : '') . "</script>\n"
+        . "<script async src=\"https://www.googletagmanager.com/gtag/js?id=$ga\"></script>\n"
+        . "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','$ga');"
+        . ($thanks ? "gtag('event','generate_lead');" : '') . "</script>\n";
 }
 
 function hm_page_file($key, $L) {
