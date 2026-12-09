@@ -55,6 +55,18 @@ add_action('template_redirect', function () {
         if ($posts) { wp_safe_redirect('/' . hm_product_url(hm_product($posts[0]), $L), 301); exit; }
     }
 
+    // Старые адреса сайта на Satu (до 12.2026): товар /p<id>-….html, SKU товара = id Satu
+    if (preg_match('~^p(\d+)-[^/]*\.html/$~', $path, $m)) {
+        $sku = in_array($m[1], ['96314076', '96314093'], true) ? 'gipohlorit-natriya' : $m[1];
+        $pid = function_exists('wc_get_product_id_by_sku') ? wc_get_product_id_by_sku($sku) : 0;
+        if ($pid && get_post_status($pid) === 'publish') { wp_safe_redirect('/' . hm_product_url(hm_product(get_post($pid)), 'ru'), 301); exit; }
+    }
+    $satu = ['product_list/' => 'catalog', 'about_us/' => 'about', 'contacts/' => 'contacts', 'delivery_info/' => 'delivery'];
+    if (isset($satu[$path]) || preg_match('~^g\d+-[^/]*/$~', $path)) {
+        wp_safe_redirect('/' . hm_url($satu[$path] ?? 'catalog', 'ru'), 301);
+        exit;
+    }
+
     // Страницы WooCommerce (магазин, корзина, кабинет) не нужны: каталог без корзины
     if (function_exists('is_woocommerce') && (is_shop() || is_cart() || is_checkout() || is_account_page() || is_product_taxonomy())) {
         wp_safe_redirect('/' . hm_url('catalog', 'ru'), 301);

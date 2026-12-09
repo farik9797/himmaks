@@ -1665,7 +1665,7 @@ def render_delivery(L, U):
       <h2 id="review-h" class="h-sm">{E(t['review_h'])}</h2>
       <figure class="review">{icon('quote', 'icon review-mark')}<blockquote lang="ru"><p>{E(rv['text'])}</p></blockquote>
         <figcaption>{E(rv['who'])}</figcaption></figure>
-      <a class="text-link" href="https://himmaks.kz/testimonials" target="_blank" rel="noopener">{E(t['review_src'])}</a>
+      <a class="text-link" href="https://satu.kz/opinions/list/690606" target="_blank" rel="noopener">{E(t['review_src'])}</a>
     </section>
   </div></div>
 
