@@ -1031,7 +1031,7 @@ def load_goods(p):
             if gipo is None:
                 gipo = item
                 item.update(id="gipohlorit-natriya", name=p["name"]["ru"], name_kz=p["name"]["kz"],
-                            img="img/gipohlorit-natriya-480.webp", page=True, urls=urls(p)["product"])
+                            img="img/gipohlorit-natriya-karta-480.webp", page=True, urls=urls(p)["product"])
                 # фасовка с этикетки (product.json) + фасовки из листинга Satu
                 item["packs"] = [k["label"]["ru"].lower() for k in p["packs"]] + item["packs"]
                 goods.append(item)
