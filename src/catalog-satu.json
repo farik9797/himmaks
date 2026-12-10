@@ -314,7 +314,9 @@
  {
   "id": "132492249",
   "cat": "dezsredstva",
-  "name": "Гипохлорит кальция фасованный по 2.5 кг \"Хлорка\" 25%.",
+  "name": "Гипохлорит кальция фасованный 2–5 кг \"Хлорка\" 50%",
+  "slug": "gipohlorit-kaltsiya-fasovannyy-po-2-5-kg-hlorka-25",
+  "_note": "10.12.2026 клиент: активный хлор 50%, 25% снят с производства; фасовка от 2 до 5 кг. slug оставлен прежним, чтобы не менять адрес",
   "satu": "https://himmaks.kz/p132492249-gipohlorit-kaltsiya-fasovannyj.html",
   "img": "https://images.satu.kz/241499957_w356_h356_gipohlorit-kaltsiya-fasovannyj.jpg",
   "presence": "В наличии"

@@ -1020,6 +1020,7 @@ def load_goods(p):
         # соль «для промышленного потребления и кормовых целей» оставляем и в промышленной химии
         if "кормов" in g["name"].lower():
             item["cats"] = [c for c in item["cats"] if c != "pishchevye-dobavki"] + ["kormovye-dobavki"]
+        if g.get("slug"): item["slug"] = g["slug"]  # прежний адрес при переименовании
         item["packs"] = packs.get(g["id"], {}).get("packs", [])
         info = details.get(g["id"], {})
         text = " ".join([g["name"], info.get("desc", ""), " ".join(info.get("props", {}).values())])
@@ -1046,7 +1047,7 @@ def load_goods(p):
     for g in goods:
         if g["page"]:
             continue
-        cat, slug = g["cats"][0], slugify(g["name"])
+        cat, slug = g["cats"][0], g.get("slug") or slugify(g["name"])
         if (cat, slug) in taken:
             slug = f"{slug}-{g['id'][-4:]}"
         taken.add((cat, slug))
