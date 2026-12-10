@@ -123,7 +123,7 @@ UI = {
         "foot_catalog": "Каталог", "foot_company": "Компания", "foot_docs": "Документация", "foot_contacts": "Контакты",
         "foot_company_links": ["О компании", "Доставка и оплата", "Вопросы и ответы", "Контакты"],
         "foot_docs_links": ["Сертификаты", "Паспорта безопасности", "Технические документы"],
-        "privacy": "Политика конфиденциальности", "rights": "ХИММАКС",
+        "privacy": "Политика конфиденциальности", "rights": "ХИММАКС", "dev": "Разработка сайта",
         "h_why": "Почему ХИММАКС",
         "why": [
             ["warehouse", "Свой склад в Павлодаре", "Держим запас ходовой продукции, ждать поставку не нужно."],
@@ -216,7 +216,7 @@ UI = {
         "foot_catalog": "Каталог", "foot_company": "Компания", "foot_docs": "Құжаттама", "foot_contacts": "Байланыс",
         "foot_company_links": ["Компания туралы", "Жеткізу және төлем", "Сұрақтар мен жауаптар", "Байланыс"],
         "foot_docs_links": ["Сертификаттар", "Қауіпсіздік паспорттары", "Техникалық құжаттар"],
-        "privacy": "Құпиялылық саясаты", "rights": "ХИММАКС",
+        "privacy": "Құпиялылық саясаты", "rights": "ХИММАКС", "dev": "Сайтты әзірлеген",
         "h_why": "Неге ХИММАКС",
         "why": [
             ["warehouse", "Павлодарда өз қоймамыз", "Сұранысқа ие өнімнің қорын ұстаймыз, жеткізуді күтудің қажеті жоқ."],
@@ -815,7 +815,7 @@ def footer(L, here, U):
       <li class="foot-addr">{icon('map-pin')}<span>{E(SITE['address'][L])}</span></li>
       <li class="foot-addr">{icon('clock')}<span>{E(SITE['hours'][L])}</span></li></ul></div>
   </div>
-  <div class="container foot-bottom"><p>© 2026 {E(t['rights'])}</p>{f'<a href="{pre}{U["privacy"][L]}">{E(t["privacy"])}</a>' if PRIVACY_URL else ''}</div>
+  <div class="container foot-bottom"><p>© 2026 {E(t['rights'])}</p>{f'<a href="{pre}{U["privacy"][L]}">{E(t["privacy"])}</a>' if PRIVACY_URL else ''}<p>{E(t['dev'])}: <a href="https://iprod.kz/" target="_blank" rel="noopener">IPROD</a></p></div>
 </footer>
 """
 
