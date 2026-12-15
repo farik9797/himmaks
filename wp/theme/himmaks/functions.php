@@ -11,7 +11,9 @@ define('HM_URI', '/wp-content/themes/himmaks/');
 require HM_DIR . '/inc/data.php';
 require HM_DIR . '/inc/acf.php';
 require HM_DIR . '/inc/catalog.php';
+require HM_DIR . '/inc/articles.php';
 require HM_DIR . '/inc/leads.php';
+require HM_DIR . '/inc/pages.php';
 require HM_DIR . '/inc/router.php';
 
 add_action('after_setup_theme', function () {

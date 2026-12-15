@@ -12,6 +12,7 @@ function hm_send($html, $status = 200) {
     if (get_option('blog_public') === '0') {  // сайт закрыт от поиска, пока идёт сборка
         $html = preg_replace('~</title>~', "</title>\n<meta name=\"robots\" content=\"noindex, nofollow\">", $html, 1);
     }
+    $html = hm_apply_pages($html);
     $html = str_replace('</head>', hm_counters(strpos($html, 'page-thanks') !== false) . '</head>', $html);
     echo $html;
     exit;
@@ -51,11 +52,13 @@ add_action('template_redirect', function () {
     $path = $path === '' || $path === 'index.php' ? '' : rawurldecode($path) . '/';
 
     if ($path === 'sitemap.xml/') hm_sitemap();
+    if ($path === '') hm_route_preview();  // предпросмотр черновика статьи из админки
 
     foreach (hm_ui()['urls'] as $key => $by_lang) {
         foreach ($by_lang as $L => $p) {
             if ($p !== $path) continue;
             if ($key === 'catalog') hm_send(hm_buffer(fn() => hm_render_catalog($L)));
+            if ($key === 'articles') hm_send(hm_buffer(fn() => hm_render_articles($L)));
             hm_send(hm_page_file($key, $L));
         }
     }
@@ -89,6 +92,7 @@ add_action('template_redirect', function () {
         wp_safe_redirect('/' . hm_url('catalog', 'ru'), 301);
         exit;
     }
+    hm_route_articles($path);  // статьи и страницы ленты: /stati/<slug>/, /stati/page/2/
     hm_send(file_get_contents(HM_DIR . '/data/pages/404.html'), 404);
 }, 0);
 
@@ -108,7 +112,7 @@ function hm_sitemap() {
     $D = hm_ui()['domain'];
     $pairs = [];
     foreach (hm_ui()['urls'] as $key => $by_lang) {
-        if ($key !== 'thanks') $pairs[] = [$by_lang, null, gmdate('Y-m-d')];
+        if ($key !== 'thanks' && $key !== 'articles') $pairs[] = [$by_lang, null, gmdate('Y-m-d')];  // ленту статей добавляет hm_sitemap_articles(), когда в ней есть записи
     }
     foreach (get_posts(['post_type' => 'product', 'post_status' => 'publish', 'numberposts' => -1]) as $post) {
         $g = hm_product($post);
@@ -124,6 +128,7 @@ function hm_sitemap() {
                 . ($img ? '<image:image><image:loc>' . esc_url($img) . '</image:loc></image:image>' : '') . "</url>\n";
         }
     }
+    if (function_exists('hm_sitemap_articles')) $rows .= hm_sitemap_articles($D);
     status_header(200);
     header('Content-Type: application/xml; charset=utf-8');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n"

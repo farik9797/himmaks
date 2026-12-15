@@ -20,6 +20,7 @@ import build as B
 
 B.PREVIEW = False          # рабочий сайт: без noindex, образцов и пометок «ждёт проверки»
 B.SITE_BASE = "/"
+B.ARTICLES = True        # «Статьи» на WordPress: пункт меню и ссылка в подвале
 OUT = B.ROOT / "wp" / "theme" / "himmaks" / "data"
 IMP = B.ROOT / "wp" / "import"
 ATTR = re.compile(r'(\s(?:href|src|action|data-src|poster|data-kz-href|data-kz-action)=")([^"]*)"')
@@ -106,7 +107,7 @@ def main():
         "ui": B.UI, "cats": B.CATS, "kz_cat": B.KZ_CAT, "site": B.SITE, "domain": B.DOMAIN,
         "uses": [{"key": k, "label": lbl} for k, lbl, _ in B.USES], "use_icon": B.USE_ICON,
         "pack_classes": [{"key": k, "label": lbl} for k, lbl in B.PACK_CLASSES], "pack_kz": B.PACK_KZ,
-        "urls": {k: v for k, v in U.items() if k != "product"}, "popular": B.POPULAR,
+        "urls": {k: v for k, v in U.items() if k != "product"}, "popular": B.POPULAR, "client_logos": B.CLIENTS,
     }
     (OUT / "ui.json").write_text(json.dumps(ui, ensure_ascii=False))
     icons = {f.stem: B.icon(f.stem, "@@CLS@@") for f in (B.SRC / "icons").glob("*.svg")}

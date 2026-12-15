@@ -23,6 +23,11 @@ PREVIEW = True
 CLIENTS = json.loads((SRC / "clients.json").read_text())["clients"]
 E = html.escape
 
+
+def M(name, h):
+    """Метка блока: на WordPress PHP перерисует его из полей «Страницы сайта» (inc/pages.php)."""
+    return f"<!--hm:{name}-->{h}<!--/hm:{name}-->"
+
 SITE = {
     "phones": [
         {"tel": "+77472175547", "text": "+7 (747) 217-55-47", "note": {"ru": "Отдел продаж, Tele2", "kz": "Сату бөлімі, Tele2"}},
@@ -47,6 +52,7 @@ UI_IMG = {
 }
 SITE_BASE = "/himmaks/"  # корень сайта для 404.html: превью на GitHub Pages; на рабочем домене "/"
 PRIVACY_URL = True  # политика конфиденциальности: src/privacy.json (проект, проверить юристу)
+ARTICLES = False  # раздел «Статьи» есть только на WordPress (inc/articles.php); export_wp.py включает ссылки
 HERO_VIDEO = "assets/video/hero.mp4"  # появится файл — герой главной подхватит его фоном
 
 
@@ -648,6 +654,7 @@ def urls(p):
         "privacy": {"ru": "politika-konfidencialnosti/", "kz": "kz/qupiyalylyq-sayasaty/"},
         "clients": {"ru": "klienty/", "kz": "kz/klientter/"},
         "thanks": {"ru": "spasibo/", "kz": "kz/rahmet/"},
+        **({"articles": {"ru": "stati/", "kz": "kz/maqalalar/"}} if ARTICLES else {}),
         "product": {"ru": f"catalog/{p['category']['ru']['slug']}/{p['slug']['ru']}/",
                     "kz": f"kz/katalog/{p['category']['kz']['slug']}/{p['slug']['kz']}/"},
     }
@@ -749,6 +756,8 @@ def header(L, here, alts, active, U):
     items = list(zip(["catalog", "about", "docs", "delivery", "contacts"], t["nav"]))
     if CLIENTS:
         items.insert(2, ("clients", t["clients_nav"]))
+    if ARTICLES:
+        items.insert(2, ("articles", t["articles_nav"]))
     nav = "".join(
         f'<li><a href="{pre + U[k][L]}"{" aria-current=\"page\"" if k == active else ""}>{E(n)}</a></li>'
         for k, n in items)
@@ -756,12 +765,12 @@ def header(L, here, alts, active, U):
             f'<a href="{pre}{alts["ru"]}" hreflang="ru" lang="ru"{" aria-current=\"true\"" if L == "ru" else ""}>RU</a>'
             f'<a href="{pre}{alts["kz"]}" hreflang="kk" lang="kk"{" aria-current=\"true\"" if L == "kz" else ""}>KZ</a></div>')
     ph = SITE["phones"][0]
-    return f"""<header class="site-header{" nav-6" if CLIENTS else ""}">
+    return f"""<header class="site-header{" nav-6" if CLIENTS else ""}{" nav-7" if ARTICLES else ""}">
   <div class="container header-row">
     <a class="logo" href="{pre}{U['home'][L]}"><img src="{pre}img/logo.webp" width="240" height="165" alt="ХИММАКС"></a>
     <nav class="main-nav" id="site-nav" aria-label="{E(t['menu'])}"><ul>{nav}</ul>{lang.replace('class="lang"', 'class="lang lang-nav"')}</nav>
     <div class="header-actions">
-      <a class="header-phone" href="tel:{ph['tel']}" aria-label="{ph['text']}">{icon('phone')}<span>{ph['text']}</span></a>
+      {M('hphone', f'<a class="header-phone" href="tel:{ph["tel"]}" aria-label="{ph["text"]}">{icon("phone")}<span>{ph["text"]}</span></a>')}
       {lang}
       <button class="btn btn-primary btn-sm header-cta" type="button" data-quote data-general>{E(t['quote'])}</button>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="{E(t['menu'])}">{icon('menu', 'icon i-open')}{icon('x', 'icon i-close')}</button>
@@ -774,7 +783,7 @@ def header(L, here, alts, active, U):
 def why_block(L):
     t = UI[L]
     items = "".join(f'<li class="why-item">{icon(ic, "icon why-icon")}<h3>{E(h)}</h3><p>{E(tx)}</p></li>' for ic, h, tx in t["why"])
-    return f'<section class="container block block-why"><h2>{E(t["h_why"])}</h2><ul class="why">{items}</ul></section>'
+    return M("why", f'<section class="container block block-why"><h2>{E(t["h_why"])}</h2><ul class="why">{items}</ul></section>')
 
 
 def cta_band(L, pre, wa_text=None):
@@ -783,13 +792,13 @@ def cta_band(L, pre, wa_text=None):
     return f"""<section class="cta-band">
     {ui_img('molecules', pre, cls='cta-art')}
     <div class="container cta-row">
-      <div class="cta-text"><h2>{E(t['cta_h'])}</h2><p>{E(t['cta_p'])}</p>
+      <div class="cta-text">{M('cta_text', f"<h2>{E(t['cta_h'])}</h2><p>{E(t['cta_p'])}</p>")}
         <div class="actions">
           <button class="btn btn-primary" type="button" data-quote data-general>{E(t['cta_btn'])}</button>
           <a class="btn btn-ghost btn-on-dark" href="{wa_link(wa_text or t['wa_hello'])}" target="_blank" rel="noopener">{icon('whatsapp')}{E(t['whatsapp'])}</a>
         </div>
       </div>
-      <div class="cta-side"><ul class="cta-phones">{phones}</ul><p class="cta-hours">{E(SITE['hours'][L])}</p></div>
+      <div class="cta-side">{M('cta_side', f'<ul class="cta-phones">{phones}</ul><p class="cta-hours">{E(SITE["hours"][L])}</p>')}</div>
     </div>
   </section>"""
 
@@ -800,7 +809,10 @@ def footer(L, here, U):
     cat_url = pre + U["catalog"][L]
     cats = "".join(f'<li><a href="{cat_url}?cat={c["slug"]}">{E(c[L])}</a></li>' for c in CATS)
     comp_href = [pre + U["about"][L], pre + U["delivery"][L], pre + U["faq"][L], pre + U["contacts"][L]]
-    comp = "".join(f'<li><a href="{h}">{E(c)}</a></li>' for c, h in zip(t["foot_company_links"], comp_href))
+    comp_links = list(zip(t["foot_company_links"], comp_href))
+    if ARTICLES:
+        comp_links.insert(3, (t["articles_nav"], pre + U["articles"][L]))
+    comp = "".join(f'<li><a href="{h}">{E(c)}</a></li>' for c, h in comp_links)
     doc_ids = ["sertifikaty", "bezopasnost", "tehnicheskie"]
     docs = "".join(f'<li><a href="{pre}{U["docs"][L]}#{i}">{E(c)}</a></li>' for c, i in zip(t["foot_docs_links"], doc_ids))
     phones = "".join(f'<li><a href="tel:{ph["tel"]}">{icon("phone")}<span>{ph["text"]}<small>{E(ph["note"][L])}</small></span></a></li>' for ph in SITE["phones"])
@@ -809,11 +821,11 @@ def footer(L, here, U):
     <div class="foot-brand"><img class="foot-logo" src="{pre}img/logo.webp" width="240" height="165" alt="ХИММАКС" loading="lazy"><p>{E(t['foot_about'])}</p></div>
     <div><h2 class="foot-h">{E(t['foot_catalog'])}</h2><ul>{cats}</ul></div>
     <div><h2 class="foot-h">{E(t['foot_company'])}</h2><ul>{comp}</ul><h2 class="foot-h foot-h-2">{E(t['foot_docs'])}</h2><ul>{docs}</ul></div>
-    <div><h2 class="foot-h">{E(t['foot_contacts'])}</h2><ul class="foot-contacts">{phones}
+    <div><h2 class="foot-h">{E(t['foot_contacts'])}</h2><ul class="foot-contacts">{M('fcontacts', f"""{phones}
       <li><a href="mailto:{SITE['email']}">{icon('mail')}<span>{SITE['email']}</span></a></li>
       <li><a href="{wa_link(t['wa_hello'])}" target="_blank" rel="noopener">{icon('whatsapp')}<span>WhatsApp</span></a></li>
       <li class="foot-addr">{icon('map-pin')}<span>{E(SITE['address'][L])}</span></li>
-      <li class="foot-addr">{icon('clock')}<span>{E(SITE['hours'][L])}</span></li></ul></div>
+      <li class="foot-addr">{icon('clock')}<span>{E(SITE['hours'][L])}</span></li>""")}</ul></div>
   </div>
   <div class="container foot-bottom"><p>© 2026 {E(t['rights'])}</p>{f'<a href="{pre}{U["privacy"][L]}">{E(t["privacy"])}</a>' if PRIVACY_URL else ''}<p>{E(t['dev'])}: <a href="https://iprod.kz/" target="_blank" rel="noopener">IPROD</a></p></div>
 </footer>
@@ -1143,9 +1155,9 @@ def page_head(L, pre, U, here_key, img, h1, lead):
     return f"""<section class="product-head">
     {ui_img(img, pre, cls='head-bg', eager=True)}
     <div class="container">
-      <nav class="crumbs" aria-label="breadcrumbs"><ol><li><a href="{pre}{U['home'][L]}">{E(t['home'])}</a></li><li aria-current="page">{E(h1)}</li></ol></nav>
+      {M('ph_' + here_key, f"""<nav class="crumbs" aria-label="breadcrumbs"><ol><li><a href="{pre}{U['home'][L]}">{E(t['home'])}</a></li><li aria-current="page">{E(h1)}</li></ol></nav>
       <h1>{E(h1)}</h1>
-      <p class="lead">{E(lead)}</p>
+      <p class="lead">{E(lead)}</p>""")}
     </div>
   </section>"""
 
@@ -1198,7 +1210,7 @@ def render_home(L, p, goods, U):
   <section class="home-hero">
     <div class="hero-bg" aria-hidden="true">{ui_img('hero', pre, cls='hero-poster', eager=True)}{video}</div>
     <div class="container hero-grid">
-      <div class="hero-text">
+      <div class="hero-text">{M('hero', f"""
         <h1>{E(t['hero_h'])}</h1>
         <p class="lead">{E(t['hero_p'])}</p>
         <div class="actions hero-actions">
@@ -1206,7 +1218,7 @@ def render_home(L, p, goods, U):
           <button class="btn btn-ghost btn-on-dark" type="button" data-quote data-general>{E(t['quote'])}</button>
         </div>
         <ul class="hero-facts">{facts}</ul>
-      </div>
+      """)}</div>
     </div>
   </section>
 
@@ -1217,13 +1229,13 @@ def render_home(L, p, goods, U):
 
   <section class="container">
     <div class="about-panel">
-      <div class="about-text">
+      <div class="about-text">{M('home_about', f"""
         <h2>{E(t['h_about'])}</h2>
         {''.join(f'<p>{E(x)}</p>' for x in t['about_p'])}
         <ul class="about-list">{about_list}</ul>
         <a class="btn btn-primary" href="{pre}{U['about'][L]}">{E(t['about_link'])}</a>
-      </div>
-      <div class="about-media">{ui_img('about', pre, t['about_img_alt'])}</div>
+      """)}</div>
+      <div class="about-media">{M('img_home_about', ui_img('about', pre, t['about_img_alt']))}</div>
     </div>
   </section>
 
@@ -1238,19 +1250,19 @@ def render_home(L, p, goods, U):
 
   <section class="apps-band">
     <img class="apps-bg" src="{pre}img/ui/apps-1600.webp" srcset="{pre}img/ui/apps-960.webp 960w, {pre}img/ui/apps-1600.webp 1600w, {pre}img/ui/apps-2400.webp 2400w" sizes="100vw" width="2400" height="1350" alt="" loading="lazy" decoding="async">
-    <div class="container apps-row"><h2>{E(t['h_apps'])}</h2><ul class="app-links">{apps}</ul></div>
+    <div class="container apps-row">{M('home_apps', f'<h2>{E(t["h_apps"])}</h2><ul class="app-links">{apps}</ul>')}</div>
     <p class="photo-credit">{E(t['photo'])}: <a href="https://commons.wikimedia.org/wiki/File:Siloam_Springs_WWTP_003.jpg" target="_blank" rel="noopener">Brandonrush</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ru" target="_blank" rel="noopener">CC BY-SA 3.0</a></p>
   </section>
 
   <section class="container block docs-strip">
     {ui_img('docs', pre, cls='docs-thumb')}
-    <div><h2>{E(t['h_docs'])}</h2><p>{E(t['docs_p'])}</p></div>
-    <a class="btn btn-ghost" href="{wa_link(t['docs_wa'])}" target="_blank" rel="noopener">{icon('whatsapp')}{E(t['docs_btn'])}</a>
+    {M('home_docs', f"""<div><h2>{E(t['h_docs'])}</h2><p>{E(t['docs_p'])}</p></div>
+    <a class="btn btn-ghost" href="{wa_link(t['docs_wa'])}" target="_blank" rel="noopener">{icon('whatsapp')}{E(t['docs_btn'])}</a>""")}
   </section>
 
   <section class="container block" aria-labelledby="faq-h">
-    <div class="block-head"><h2 id="faq-h">{E(t['faq_home_h'])}</h2><a class="text-link" href="{pre}{U['faq'][L]}">{E(t['faq_all'])}</a></div>
-    {faq_list(t['faq'][:5])}
+    {M('home_faq', f"""<div class="block-head"><h2 id="faq-h">{E(t['faq_home_h'])}</h2><a class="text-link" href="{pre}{U['faq'][L]}">{E(t['faq_all'])}</a></div>
+    {faq_list(t['faq'][:5])}""")}
   </section>
 
   {cta_band(L, pre)}
@@ -1507,20 +1519,20 @@ def render_about(L, goods, U):
   {page_head(L, pre, U, 'about', 'head-about', t['about_h'], t['about_lead'])}
 
   <div class="container content-grid">
-    <section class="block"><h2 class="about-intro-h">{E(t['about_intro_h'])}</h2><div class="prose">{body_p}</div></section>
-    <section class="block" aria-labelledby="facts-h"><h2 id="facts-h" class="h-sm">{E(t['about_facts_h'])}</h2><dl class="specs">{facts}</dl></section>
+    {M('about_intro', f'<section class="block"><h2 class="about-intro-h">{E(t["about_intro_h"])}</h2><div class="prose">{body_p}</div></section>')}
+    {M('about_facts', f'<section class="block" aria-labelledby="facts-h"><h2 id="facts-h" class="h-sm">{E(t["about_facts_h"])}</h2><dl class="specs">{facts}</dl></section>')}
   </div>
 
-  <div class="band-light"><section class="container block"><h2>{E(t['clients_h'])}</h2><ul class="clients">{clients}</ul></section></div>
+  <div class="band-light"><section class="container block">{M('about_clients', f'<h2>{E(t["clients_h"])}</h2><ul class="clients">{clients}</ul>')}</section></div>
 
   <section class="container">
     <div class="about-panel">
-      <div class="about-text">
+      <div class="about-text">{M('about_yard', f"""
         <h2>{E(t['yard_h'])}</h2>
         {yard}
         <a class="btn btn-primary" href="{pre}{U['delivery'][L]}">{E(t['yard_link'])}</a>
-      </div>
-      <div class="about-media">{ui_img('delivery', pre, t['delivery_alt'])}</div>
+      """)}</div>
+      <div class="about-media">{M('img_about_yard', ui_img('delivery', pre, t['delivery_alt']))}</div>
     </div>
   </section>
 
@@ -1530,8 +1542,8 @@ def render_about(L, goods, U):
   </section>
 
   <div class="band-light"><section class="container block">
-    <div class="block-head"><h2>{E(t['steps_h'])}</h2><button class="btn btn-primary btn-sm" type="button" data-quote data-general>{E(t['quote'])}</button></div>
-    <ol class="steps steps-row">{steps}</ol>
+    {M('about_steps', f"""<div class="block-head"><h2>{E(t['steps_h'])}</h2><button class="btn btn-primary btn-sm" type="button" data-quote data-general>{E(t['quote'])}</button></div>
+    <ol class="steps steps-row">{steps}</ol>""")}
   </section></div>
 
   {why_block(L)}
@@ -1561,7 +1573,7 @@ def render_contacts(L, U):
   {page_head(L, pre, U, 'contacts', 'head-contacts', t['contacts_h'], t['contacts_lead'])}
 
   <div class="container block contacts-grid">
-    <div class="contact-list">
+    <div class="contact-list">{M('contacts_list', f"""
       <section class="contact-item">
         <div class="c-head">{icon('phone')}<h2>{E(t['c_phones'])}</h2></div>
         <ul class="c-phones">{phones}</ul>
@@ -1584,7 +1596,7 @@ def render_contacts(L, U):
         <div class="c-head">{icon('clock')}<h2>{E(t['c_hours'])}</h2></div>
         <p class="c-strong">{E(SITE['hours'][L])}</p>
       </section>
-    </div>
+    """)}</div>
     <div class="map-frame">
       <iframe src="{map_src}" title="{E(t['c_map_title'])}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>
@@ -1592,7 +1604,7 @@ def render_contacts(L, U):
 
   <section class="container block-end docs-strip">
     {ui_img('docs', pre, cls='docs-thumb')}
-    <div><h2>{E(t['c_strip_h'])}</h2><p>{E(t['c_strip_p'])}</p></div>
+    {M('contacts_strip', f"<div><h2>{E(t['c_strip_h'])}</h2><p>{E(t['c_strip_p'])}</p></div>")}
     <button class="btn btn-primary" type="button" data-quote data-general>{E(t['quote'])}</button>
   </section>
 </main>
@@ -1616,14 +1628,14 @@ def render_docs(L, U):
   {page_head(L, pre, U, 'docs', 'docs', t['docs_h'], t['docs_lead'])}
 
   <section class="container block">
-    <h2>{E(t['doc_types_h'])}</h2>
-    <ul class="info-grid info-grid-2">{types}</ul>
+    {M('doc_types', f"""<h2>{E(t['doc_types_h'])}</h2>
+    <ul class="info-grid info-grid-2">{types}</ul>""")}
   </section>
 
   <div class="band-light"><div class="container content-grid">
-    <section class="block"><h2>{E(t['docs_note_h'])}</h2><div class="prose">{note}</div></section>
+    {M('docs_note', f'<section class="block"><h2>{E(t["docs_note_h"])}</h2><div class="prose">{note}</div></section>')}
     <section class="block docs-ask">
-      <h2 class="h-sm">{E(t['docs_strip_h'])}</h2><p>{E(t['docs_strip_p'])}</p>
+      {M('docs_ask', f"<h2 class=\"h-sm\">{E(t['docs_strip_h'])}</h2><p>{E(t['docs_strip_p'])}</p>")}
       <div class="actions">
         <a class="btn btn-primary" href="{wa_link(t['docs_wa'])}" target="_blank" rel="noopener">{icon('whatsapp')}{E(t['docs_btn'])}</a>
         <a class="btn btn-ghost" href="mailto:{SITE['email']}">{icon('mail')}{SITE['email']}</a>
@@ -1652,33 +1664,33 @@ def render_delivery(L, U):
   {page_head(L, pre, U, 'delivery', 'head-delivery', t['delivery_h'], t['delivery_lead'])}
 
   <section class="container block">
-    <h2>{E(t['ways_h'])}</h2>
-    <ul class="info-grid info-grid-3">{ways}</ul>
+    {M('ways', f"""<h2>{E(t['ways_h'])}</h2>
+    <ul class="info-grid info-grid-3">{ways}</ul>""")}
   </section>
 
   <div class="band-light"><div class="container content-grid">
-    <section class="block"><h2>{E(t['pay_h'])}</h2>
+    <section class="block">{M('pay', f"""<h2>{E(t['pay_h'])}</h2>
       <ul class="pay-list">{pay}</ul>
       <p class="prepay">{icon('circle-check')}<span>{E(t['prepay'])}</span></p>
-    </section>
+    """)}</section>
     <section class="block" aria-labelledby="review-h">
-      <h2 id="review-h" class="h-sm">{E(t['review_h'])}</h2>
+      {M('review', f"""<h2 id="review-h" class="h-sm">{E(t['review_h'])}</h2>
       <figure class="review">{icon('quote', 'icon review-mark')}<blockquote lang="ru"><p>{E(rv['text'])}</p></blockquote>
-        <figcaption>{E(rv['who'])}</figcaption></figure>
+        <figcaption>{E(rv['who'])}</figcaption></figure>""")}
       <a class="text-link" href="https://satu.kz/opinions/list/690606" target="_blank" rel="noopener">{E(t['review_src'])}</a>
     </section>
   </div></div>
 
   <section class="container block">
-    <div class="block-head"><h2>{E(t['regions_h'])}</h2></div>
-    <p class="regions-main">{E(t['regions_main'])}</p>
+    {M('regions_head', f"""<div class="block-head"><h2>{E(t['regions_h'])}</h2></div>
+    <p class="regions-main">{E(t['regions_main'])}</p>""")}
     <ul class="regions">{regions}</ul>
-    <p class="c-note">{E(t['regions_p'])}</p>
+    {M('regions_p', f'<p class="c-note">{E(t["regions_p"])}</p>')}
   </section>
 
   <div class="band-light"><section class="container block">
-    <h2>{E(t['returns_h'])}</h2>
-    <div class="prose">{"".join(f"<p>{E(x)}</p>" for x in t['returns'])}</div>
+    {M('returns', f"""<h2>{E(t['returns_h'])}</h2>
+    <div class="prose">{"".join(f"<p>{E(x)}</p>" for x in t['returns'])}</div>""")}
   </section></div>
 
   {cta_band(L, pre)}
@@ -1697,7 +1709,7 @@ def render_faq(L, U):
   {page_head(L, pre, U, 'faq', 'head-catalog', t['faq_h'], t['faq_lead'])}
 
   <section class="container block faq-page" aria-label="{E(t['faq_h'])}">
-    {faq_list(t['faq'], "h2")}
+    {M('faq_page', faq_list(t['faq'], "h2"))}
   </section>
 
   {cta_band(L, pre)}
@@ -1709,6 +1721,7 @@ def render_faq(L, U):
 
 
 UI["ru"].update({
+    "articles_nav": "Статьи",
     "clients_nav": "Нам доверяют",
     "clients_title": "Клиенты ХИММАКС: компании, которые выбирают нас",
     "clients_desc": "Предприятия и организации Казахстана, которым ХИММАКС поставляет химическую продукцию со склада в Павлодаре.",
@@ -1718,6 +1731,7 @@ UI["ru"].update({
     "photo": "Фото",
 })
 UI["kz"].update({
+    "articles_nav": "Мақалалар",
     "clients_nav": "Бізге сенім артады",
     "clients_title": "ХИММАКС клиенттері: бізді таңдайтын компаниялар",
     "clients_desc": "ХИММАКС Павлодардағы қоймадан химиялық өнім жеткізетін Қазақстан кәсіпорындары мен ұйымдары.",
@@ -1749,8 +1763,8 @@ def render_clients(L, U):
     body = f"""<main id="main">
   {page_head(L, pre, U, 'clients', 'head-about', t['clients_h1'], t['clients_lead'])}
   <section class="block clients-block" aria-labelledby="trust-h">
-    <div class="container block-head"><h2 id="trust-h">{E(t['clients_h2'])}</h2></div>
-    <div class="marquee" data-marquee>{lanes}</div>
+    {M('clients_block', f"""<div class="container block-head"><h2 id="trust-h">{E(t['clients_h2'])}</h2></div>
+    <div class="marquee" data-marquee>{lanes}</div>""")}
   </section>
   {cta_band(L, pre)}
 </main>
@@ -1842,8 +1856,8 @@ def render_thanks(L, U):
   </section></div>
 
   <section class="container block thanks-contacts">
-    <div><h2 class="h-sm">{E(r['hours_h'])}</h2><p class="c-strong">{E(SITE['hours'][L])}</p><p class="c-note">{E(r['urgent'])}</p><p class="c-note">{E(r['wa_note'])}</p></div>
-    <ul class="c-phones">{phones}</ul>
+    <div><h2 class="h-sm">{E(r['hours_h'])}</h2>{M('thanks_hours', f'<p class="c-strong">{E(SITE["hours"][L])}</p>')}<p class="c-note">{E(r['urgent'])}</p><p class="c-note">{E(r['wa_note'])}</p></div>
+    <ul class="c-phones">{M('thanks_phones', phones)}</ul>
     <a class="btn btn-ghost" href="{wa_link(t['wa_hello'])}" target="_blank" rel="noopener">{icon('whatsapp')}{E(t['whatsapp'])}</a>
   </section>
 </main>
